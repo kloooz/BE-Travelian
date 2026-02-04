@@ -117,5 +117,7 @@ class DatabaseSeeder extends Seeder
             'arrival_time' => now()->addDays(1)->setTime(20, 0),
             'available_seat' => 6,
         ]);
+
+        $this->call(TravelianRouteSeeder::class);
     }
 }

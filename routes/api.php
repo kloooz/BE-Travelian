@@ -21,7 +21,19 @@ use Illuminate\Support\Facades\Route;
 // Public Authentication Routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/admin/register', [AuthController::class, 'registerAdmin']); 
+
+// Public Location Routes
+use App\Http\Controllers\Api\LocationController;
+
+Route::prefix('locations')->group(function () {
+    Route::get('provinces', [LocationController::class, 'provinces']);
+    Route::get('cities', [LocationController::class, 'cities']);
+    Route::get('districts', [LocationController::class, 'districts']);
+    Route::get('villages', [LocationController::class, 'villages']);
+});
+
 Route::post('/login', [AuthController::class, 'login']);
+
 
 // Protected Routes (Sanctum Auth)
 Route::middleware('auth:sanctum')->group(function () {
