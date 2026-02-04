@@ -121,6 +121,56 @@ curl -X POST http://localhost:8000/api/logout \
 
 ---
 
+## Location Endpoints (Public)
+No authentication required.
+
+### 1. Get Provinces
+**GET** `/locations/provinces`
+
+**cURL Example:**
+```bash
+curl -X GET http://localhost:8000/api/locations/provinces \
+  -H "Accept: application/json"
+```
+
+### 2. Get Cities
+**GET** `/locations/cities`
+
+**Query Parameters:**
+- `province_code` (required)
+
+**cURL Example:**
+```bash
+curl -X GET "http://localhost:8000/api/locations/cities?province_code=31" \
+  -H "Accept: application/json"
+```
+
+### 3. Get Districts
+**GET** `/locations/districts`
+
+**Query Parameters:**
+- `city_code` (required)
+
+**cURL Example:**
+```bash
+curl -X GET "http://localhost:8000/api/locations/districts?city_code=3171" \
+  -H "Accept: application/json"
+```
+
+### 4. Get Villages
+**GET** `/locations/villages`
+
+**Query Parameters:**
+- `district_code` (required)
+
+**cURL Example:**
+```bash
+curl -X GET "http://localhost:8000/api/locations/villages?district_code=3171010" \
+  -H "Accept: application/json"
+```
+
+---
+
 ## User Endpoints
 Header: `Authorization: Bearer {token}` (Role: USER)
 

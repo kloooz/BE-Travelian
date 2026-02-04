@@ -1,59 +1,157 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Travelian API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Overview
+Travelian is a comprehensive backend API for a travel booking platform. It manages users, services, routes, schedules, bookings, and payments. It includes a robust location system covering all of Indonesia (Provinces, Cities, Districts, Villages).
 
-## About Laravel
+## Setup & Installation
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Prerequisites
+- PHP 8.2+
+- Composer
+- MySQL
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Installation Steps
+1. **Clone the repository**
+   ```bash
+   git clone <repository_url>
+   cd travel-booking-api
+   ```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+2. **Install Dependencies**
+   ```bash
+   composer install
+   ```
 
-## Learning Laravel
+3. **Environment Setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *Configure your database credentials in `.env`.*
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+4. **Run Migrations & Seeders**
+   This will set up the database, including the massive Indonesia location data and Travelian specific routes.
+   ```bash
+   php artisan migrate
+   php artisan laravolt:indonesia:seed
+   php artisan db:seed
+   ```
+   *Note: `db:seed` includes `TravelianRouteSeeder` which populates the Bandung-Jakarta shuttle routes.*
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+5. **Serve the Application**
+   ```bash
+   php artisan serve
+   ```
 
-## Laravel Sponsors
+## Location Data
+The system uses the `laravolt/indonesia` package to provide complete location data:
+- **Provinces**: 34+ records
+- **Cities**: 500+ records
+- **Districts**: 7000+ records
+- **Villages**: 83000+ records
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## API Documentation
 
-### Premium Partners
+### Base URL
+`http://localhost:8000/api`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 1. Public Location Routes
+These endpoints are public and do not require authentication.
 
-## Contributing
+#### Get Provinces
+**GET** `/locations/provinces`
+Returns list of all provinces.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+#### Get Cities
+**GET** `/locations/cities?province_code={code}`
+Returns cities for a specific province.
+- `province_code` (required): Code of the province (e.g., `31` for DKI Jakarta).
 
-## Code of Conduct
+#### Get Districts
+**GET** `/locations/districts?city_code={code}`
+Returns districts for a specific city.
+- `city_code` (required): Code of the city.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+#### Get Villages
+**GET** `/locations/villages?district_code={code}`
+Returns villages for a specific district.
+- `district_code` (required): Code of the district.
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2. Authentication
 
-## License
+#### Register (User)
+**POST** `/register`
+```json
+{
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "password",
+    "password_confirmation": "password",
+    "phone": "08123456789",
+    "address": "Jakarta"
+}
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+#### Login
+**POST** `/login`
+```json
+{
+    "email": "john@example.com",
+    "password": "password"
+}
+```
+
+#### Logout
+**POST** `/logout`
+Headers: `Authorization: Bearer {token}`
+
+---
+
+### 3. User Routes (Requires Auth)
+
+#### List Bookings
+**GET** `/bookings`
+
+#### Create Booking
+**POST** `/bookings`
+```json
+{
+    "schedule_id": 1,
+    "num_seats": 2
+}
+```
+
+---
+
+### 4. Admin Routes (Requires Admin/Boss Role)
+
+#### Dashboard Stats
+**GET** `/admin/dashboard`
+
+#### Manage Services
+**GET** `/admin/services`
+**POST** `/admin/services`
+
+#### Manage Routes
+**GET** `/admin/services/{serviceId}/routes`
+**POST** `/admin/services/{serviceId}/routes`
+
+#### Manage Schedules
+**GET** `/admin/routes/{routeId}/schedules`
+**POST** `/admin/routes/{routeId}/schedules`
+
+---
+
+## Seeded Data (Travelian)
+The seeders automatically create a **Travelian SHUTTLE** service with the following fixed routes (prices included):
+- **From Buah Batu**: Grogol, Kelapa Gading, Rasuna Said, Rawamangun, Rawasari, Slipi, Melawai, Tebet.
+- **From Cimareme**: Sarinah, Tebet, Rasuna Said.
+- **From Moh Toha**: Melawai.
+- **From Pasteur 2**: Cinere 2, Indomaret Plus Fatmawati, Lenteng Agung 1, Melawai, Tebet.
+- **From Surapati 2**: Slipi, Sarinah, Melawai, Tebet.
+- **From Soreang & Kopo**: Melawai, Tebet.
+- **From Cimahi**: Sarinah, Tebet.
+
+*Prices range from Rp 64,999 to Rp 113,000.*
