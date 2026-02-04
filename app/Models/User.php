@@ -51,14 +51,14 @@ class User extends Authenticatable
     /**
      * Relationships
      */
+    public function isBoss(): bool
+    {
+        return $this->role === 'BOSS';
+    }
+
     public function userProfile()
     {
         return $this->hasOne(UserProfile::class);
-    }
-
-    public function seller()
-    {
-        return $this->hasOne(Seller::class);
     }
 
     public function bookings()
@@ -72,11 +72,6 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'ADMIN';
-    }
-
-    public function isSeller(): bool
-    {
-        return $this->role === 'SELLER';
     }
 
     public function isUser(): bool

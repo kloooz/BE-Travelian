@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->enum('role', ['ADMIN', 'SELLER', 'USER'])->default('USER');
+            $table->enum('role', ['ADMIN', 'USER', 'BOSS'])->default('USER');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

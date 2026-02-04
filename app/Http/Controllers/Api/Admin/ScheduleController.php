@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\Seller;
+namespace App\Http\Controllers\Api\Admin;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -14,17 +14,14 @@ class ScheduleController extends Controller
     public function index(Request $request, $routeId)
     {
         try {
-            // Verify route belongs to seller
-            $route = \App\Models\Route::whereHas('service', function($query) use ($request) {
-                $query->where('seller_id', $request->user()->seller->id);
-            })->findOrFail($routeId);
+            $route = \App\Models\Route::findOrFail($routeId);
 
             $schedules = $route->schedules()->orderBy('departure_time')->paginate(10);
 
             return ResponseHelper::success($schedules);
 
         } catch (\Exception $e) {
-            return ResponseHelper::error('Route not found or unauthorized', 404);
+            return ResponseHelper::error('Route not found', 404);
         }
     }
 
@@ -34,9 +31,7 @@ class ScheduleController extends Controller
     public function store(Request $request, $routeId)
     {
         try {
-            $route = \App\Models\Route::whereHas('service', function($query) use ($request) {
-                $query->where('seller_id', $request->user()->seller->id);
-            })->findOrFail($routeId);
+            $route = \App\Models\Route::findOrFail($routeId);
 
             $request->validate([
                 'departure_time' => 'required|date|after:now',
@@ -62,9 +57,7 @@ class ScheduleController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $schedule = \App\Models\Schedule::whereHas('route.service', function($query) use ($request) {
-                $query->where('seller_id', $request->user()->seller->id);
-            })->findOrFail($id);
+            $schedule = \App\Models\Schedule::findOrFail($id);
 
             $request->validate([
                 'departure_time' => 'sometimes|date|after:now',
@@ -97,9 +90,7 @@ class ScheduleController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            $schedule = \App\Models\Schedule::whereHas('route.service', function($query) use ($request) {
-                $query->where('seller_id', $request->user()->seller->id);
-            })->findOrFail($id);
+            $schedule = \App\Models\Schedule::findOrFail($id);
 
             if ($schedule->bookings()->count() > 0) {
                  // Soft delete or deactivate instead

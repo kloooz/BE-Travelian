@@ -6,7 +6,6 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Models\UserProfile;
-use App\Models\Seller;
 use App\Models\Service;
 use App\Models\Route;
 use App\Models\Schedule;
@@ -33,43 +32,22 @@ class DatabaseSeeder extends Seeder
             'address' => 'Admin HQ',
         ]);
 
-        // 2. Create SELLER (Airline)
-        $seller1 = User::create([
-            'name' => 'Garuda Owner',
-            'email' => 'garuda@travel.com',
+        // 2. Create BOSS
+        $boss = User::create([
+            'name' => 'Big Boss',
+            'email' => 'boss@travel.com',
             'password' => Hash::make('password'),
-            'role' => 'SELLER',
+            'role' => 'BOSS',
             'is_active' => true,
         ]);
 
-        $sellerProfile1 = Seller::create([
-            'user_id' => $seller1->id,
-            'business_name' => 'Garuda Indonesia',
-            'business_license' => 'LIC-001',
-            'phone' => '021-1234567',
-            'address' => 'Jakarta Airport',
-            'is_verified' => true,
+        UserProfile::create([
+            'user_id' => $boss->id,
+            'phone' => '08999999999',
+            'address' => 'Boss Office',
         ]);
 
-        // 3. Create SELLER (Bus)
-        $seller2 = User::create([
-            'name' => 'Rosalia Owner',
-            'email' => 'rosalia@travel.com',
-            'password' => Hash::make('password'),
-            'role' => 'SELLER',
-            'is_active' => true,
-        ]);
-
-        Seller::create([
-            'user_id' => $seller2->id,
-            'business_name' => 'Rosalia Indah',
-            'business_license' => 'LIC-002',
-            'phone' => '021-7654321',
-            'address' => 'Jakarta Terminal',
-            'is_verified' => true,
-        ]);
-
-        // 4. Create USER
+        // 3. Create USER
         $user = User::create([
             'name' => 'John Traveler',
             'email' => 'john@test.com',
@@ -84,9 +62,8 @@ class DatabaseSeeder extends Seeder
             'address' => 'Jakarta Selatan',
         ]);
 
-        // 5. Create Service (Flight)
+        // 4. Create Service (Flight)
         $service1 = Service::create([
-            'seller_id' => $sellerProfile1->id,
             'service_name' => 'Executive Class Flight',
             'vehicle_type' => 'FLIGHT',
             'route_type' => 'FIXED',
@@ -95,7 +72,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Luxury flight experience',
         ]);
 
-        // 6. Create Route (Fixed)
+        // 5. Create Route (Fixed)
         $route1 = Route::create([
             'service_id' => $service1->id,
             'origin_name' => 'Jakarta (CGK)',
@@ -108,7 +85,7 @@ class DatabaseSeeder extends Seeder
             'fixed_price' => 1500000,
         ]);
 
-        // 7. Create Schedule
+        // 6. Create Schedule
         Schedule::create([
             'route_id' => $route1->id,
             'departure_time' => now()->addDays(1)->setTime(10, 0),
@@ -116,9 +93,8 @@ class DatabaseSeeder extends Seeder
             'available_seat' => 100,
         ]);
 
-        // 8. Create Service (Dynamic Shuttle)
+        // 7. Create Service (Dynamic Shuttle)
         $service2 = Service::create([
-            'seller_id' => $sellerProfile1->id, // Reuse seller for demo
             'service_name' => 'Premium Shuttle',
             'vehicle_type' => 'SHUTTLE_CAR',
             'route_type' => 'DYNAMIC',

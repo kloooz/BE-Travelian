@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api\Seller;
+namespace App\Http\Controllers\Api\Admin;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
@@ -11,13 +11,12 @@ use Illuminate\Validation\Rule;
 class ServiceController extends Controller
 {
     /**
-     * List all services for the authenticated seller
+     * List all services (Admin view)
      */
     public function index(Request $request)
     {
         try {
-            $services = $request->user()->seller->services()
-                ->withCount('routes')
+            $services = Service::withCount('routes')
                 ->latest()
                 ->paginate(10);
 
@@ -44,7 +43,7 @@ class ServiceController extends Controller
         ]);
 
         try {
-            $service = $request->user()->seller->services()->create($request->all());
+            $service = Service::create($request->all());
 
             return ResponseHelper::success($service, 'Service created successfully', 201);
         } catch (\Exception $e) {
@@ -58,9 +57,7 @@ class ServiceController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            $service = $request->user()->seller->services()
-                ->with(['routes.schedules'])
-                ->findOrFail($id);
+            $service = Service::with(['routes.schedules'])->findOrFail($id);
 
             return ResponseHelper::success($service);
         } catch (\Exception $e) {
@@ -86,7 +83,7 @@ class ServiceController extends Controller
         ]);
 
         try {
-            $service = $request->user()->seller->services()->findOrFail($id);
+            $service = Service::findOrFail($id);
             
             // Validate conditional rules if fields are present
             if ($request->has('route_type') && $request->route_type === 'DYNAMIC') {
@@ -109,7 +106,7 @@ class ServiceController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            $service = $request->user()->seller->services()->findOrFail($id);
+            $service = Service::findOrFail($id);
             
             // Check if service has bookings
             if ($service->routes()->whereHas('schedules.bookings')->exists()) {

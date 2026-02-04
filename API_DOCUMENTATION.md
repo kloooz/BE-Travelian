@@ -39,43 +39,7 @@ curl -X POST http://localhost:8000/api/register \
   }'
 ```
 
-### 2. Register Seller
-**POST** `/seller/register`
-
-Register as a new Seller (Provider).
-
-**Body:**
-```json
-{
-    "name": "Budi Seller",
-    "email": "budi@travel.com",
-    "password": "password",
-    "password_confirmation": "password",
-    "business_name": "Budi Travel Jaya",
-    "business_license": "SIUP-12345",
-    "phone": "021-123456",
-    "address": "Jl. Basuki Rahmat, Jakarta"
-}
-```
-
-**cURL Example:**
-```bash
-curl -X POST http://localhost:8000/api/seller/register \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
-  -d '{
-    "name": "Budi Seller",
-    "email": "budi@travel.com",
-    "password": "password",
-    "password_confirmation": "password",
-    "business_name": "Budi Travel Jaya",
-    "business_license": "SIUP-12345",
-    "phone": "021-123456",
-    "address": "Jl. Basuki Rahmat, Jakarta"
-  }'
-```
-
-### 3. Register Admin
+### 2. Register Admin (Restricted)
 **POST** `/admin/register`
 
 Register as a new Admin (Requires Secret Key).
@@ -105,10 +69,10 @@ curl -X POST http://localhost:8000/api/admin/register \
   }'
 ```
 
-### 4. Login
+### 3. Login
 **POST** `/login`
 
-Login for USER, SELLER, and ADMIN roles.
+Login for **USER**, **ADMIN**, and **BOSS** roles.
 
 **Body:**
 ```json
@@ -142,7 +106,7 @@ curl -X POST http://localhost:8000/api/login \
 }
 ```
 
-### 5. Logout
+### 4. Logout
 **POST** `/logout`
 Header: `Authorization: Bearer {token}`
 
@@ -251,21 +215,32 @@ curl -X POST http://localhost:8000/api/bookings/1/refund \
 
 ---
 
-## Seller Endpoints
-Header: `Authorization: Bearer {token}` (Role: SELLER)
+## Admin / Boss Endpoints
+Header: `Authorization: Bearer {token}` (Role: ADMIN, BOSS)
 
-### 1. List Services
-**GET** `/api/seller/services`
+### 1. Dashboard Stats
+**GET** `/api/admin/dashboard`
+Returns total revenue, booking counts, user counts.
 
 **cURL Example:**
 ```bash
-curl -X GET http://localhost:8000/api/seller/services \
+curl -X GET http://localhost:8000/api/admin/dashboard \
   -H "Authorization: Bearer {YOUR_TOKEN_HERE}" \
   -H "Accept: application/json"
 ```
 
-### 2. Create Service
-**POST** `/api/seller/services`
+### 2. List Services
+**GET** `/api/admin/services`
+
+**cURL Example:**
+```bash
+curl -X GET http://localhost:8000/api/admin/services \
+  -H "Authorization: Bearer {YOUR_TOKEN_HERE}" \
+  -H "Accept: application/json"
+```
+
+### 3. Create Service
+**POST** `/api/admin/services`
 
 **Body:**
 ```json
@@ -283,7 +258,7 @@ curl -X GET http://localhost:8000/api/seller/services \
 
 **cURL Example:**
 ```bash
-curl -X POST http://localhost:8000/api/seller/services \
+curl -X POST http://localhost:8000/api/admin/services \
   -H "Authorization: Bearer {YOUR_TOKEN_HERE}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -299,8 +274,8 @@ curl -X POST http://localhost:8000/api/seller/services \
   }'
 ```
 
-### 3. Create Route
-**POST** `/api/seller/services/{serviceId}/routes`
+### 4. Create Route
+**POST** `/api/admin/services/{serviceId}/routes`
 
 **Body (Fixed Route):**
 ```json
@@ -314,7 +289,7 @@ curl -X POST http://localhost:8000/api/seller/services \
 
 **cURL Example:**
 ```bash
-curl -X POST http://localhost:8000/api/seller/services/1/routes \
+curl -X POST http://localhost:8000/api/admin/services/1/routes \
   -H "Authorization: Bearer {YOUR_TOKEN_HERE}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -326,8 +301,8 @@ curl -X POST http://localhost:8000/api/seller/services/1/routes \
   }'
 ```
 
-### 4. Create Schedule
-**POST** `/api/seller/routes/{routeId}/schedules`
+### 5. Create Schedule
+**POST** `/api/admin/routes/{routeId}/schedules`
 
 **Body:**
 ```json
@@ -340,7 +315,7 @@ curl -X POST http://localhost:8000/api/seller/services/1/routes \
 
 **cURL Example:**
 ```bash
-curl -X POST http://localhost:8000/api/seller/routes/1/schedules \
+curl -X POST http://localhost:8000/api/admin/routes/1/schedules \
   -H "Authorization: Bearer {YOUR_TOKEN_HERE}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -351,23 +326,7 @@ curl -X POST http://localhost:8000/api/seller/routes/1/schedules \
   }'
 ```
 
----
-
-## Admin Endpoints
-Header: `Authorization: Bearer {token}` (Role: ADMIN)
-
-### 1. Dashboard Stats
-**GET** `/api/admin/dashboard`
-Returns total revenue, booking counts, user counts, etc.
-
-**cURL Example:**
-```bash
-curl -X GET http://localhost:8000/api/admin/dashboard \
-  -H "Authorization: Bearer {YOUR_TOKEN_HERE}" \
-  -H "Accept: application/json"
-```
-
-### 2. List Bookings
+### 6. List Bookings (Admin View)
 **GET** `/api/admin/bookings?status=PAID`
 Filter by status, search by booking code.
 
@@ -378,7 +337,7 @@ curl -X GET "http://localhost:8000/api/admin/bookings?status=PAID" \
   -H "Accept: application/json"
 ```
 
-### 3. List Transactions
+### 7. List Transactions (Admin View)
 **GET** `/api/admin/transactions`
 
 **cURL Example:**

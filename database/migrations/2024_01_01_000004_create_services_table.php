@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('services', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('seller_id')->constrained()->onDelete('cascade');
+            // $table->foreignId('seller_id')->constrained()->onDelete('cascade');
             $table->string('service_name');
             $table->enum('vehicle_type', ['TRAIN', 'FLIGHT', 'SHUTTLE_CAR', 'BUS']);
             $table->enum('route_type', ['FIXED', 'DYNAMIC']);

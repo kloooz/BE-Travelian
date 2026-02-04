@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Api\Seller;
+namespace App\Http\Controllers\Api\Admin;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
+use App\Models\Service;
 use App\Services\PricingService;
 use Illuminate\Http\Request;
 
@@ -22,12 +23,12 @@ class RouteController extends Controller
     public function index(Request $request, $serviceId)
     {
         try {
-            $service = $request->user()->seller->services()->findOrFail($serviceId);
+            $service = Service::findOrFail($serviceId);
             $routes = $service->routes()->with('schedules')->paginate(10);
 
             return ResponseHelper::success($routes);
         } catch (\Exception $e) {
-            return ResponseHelper::error('Service not found or unauthorized', 404);
+            return ResponseHelper::error('Service not found', 404);
         }
     }
 
@@ -37,7 +38,7 @@ class RouteController extends Controller
     public function store(Request $request, $serviceId)
     {
         try {
-            $service = $request->user()->seller->services()->findOrFail($serviceId);
+            $service = Service::findOrFail($serviceId);
 
             $rules = [
                 'origin_name' => 'required|string|max:255',
@@ -95,10 +96,8 @@ class RouteController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            // Find route belonging to seller's service
-            $route = \App\Models\Route::whereHas('service', function($query) use ($request) {
-                $query->where('seller_id', $request->user()->seller->id);
-            })->findOrFail($id);
+            // Find route
+            $route = \App\Models\Route::findOrFail($id);
 
             $request->validate([
                 'origin_name' => 'sometimes|string|max:255',
@@ -139,9 +138,7 @@ class RouteController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            $route = \App\Models\Route::whereHas('service', function($query) use ($request) {
-                $query->where('seller_id', $request->user()->seller->id);
-            })->findOrFail($id);
+            $route = \App\Models\Route::findOrFail($id);
             
             if ($route->schedules()->whereHas('bookings')->exists()) {
                 return ResponseHelper::error('Route has active bookings and cannot be deleted', 400);

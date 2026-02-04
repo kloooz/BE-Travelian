@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\SellerRegisterRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Models\Seller;
 use App\Models\User;
 use App\Models\UserProfile;
 use Illuminate\Http\Request;
@@ -110,49 +108,7 @@ class AuthController extends Controller
         }
     }
 
-    /**
-     * Register a new SELLER
-     */
-    public function registerSeller(SellerRegisterRequest $request)
-    {
-        try {
-            DB::beginTransaction();
 
-            // Create user
-            $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'role' => 'SELLER',
-                'is_active' => true,
-            ]);
-
-            // Create seller profile
-            $seller = Seller::create([
-                'user_id' => $user->id,
-                'business_name' => $request->business_name,
-                'business_license' => $request->business_license,
-                'phone' => $request->phone,
-                'address' => $request->address,
-                'is_verified' => false, // Require Admin approval? Default to false or true based on policy.
-            ]);
-
-            // Generate token
-            $token = $user->createToken('auth_token')->plainTextToken;
-
-            DB::commit();
-
-            return ResponseHelper::success([
-                'user' => $user->load('seller'),
-                'token' => $token,
-                'token_type' => 'Bearer',
-            ], 'Seller registration successful', 201);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return ResponseHelper::error('Seller registration failed: ' . $e->getMessage(), 500);
-        }
-    }
 
     /**
      * Login for all roles
@@ -175,12 +131,8 @@ class AuthController extends Controller
             // Generate token
             $token = $user->createToken('auth_token')->plainTextToken;
 
-            // Load relationships based on role
-            if ($user->isSeller()) {
-                $user->load('seller');
-            } elseif ($user->isUser() || $user->isAdmin()) {
-                $user->load('userProfile');
-            }
+            // Load relationships
+            $user->load('userProfile');
 
             return ResponseHelper::success([
                 'user' => $user,
@@ -216,13 +168,7 @@ class AuthController extends Controller
     {
         try {
             $user = $request->user();
-
-            // Load relationships based on role
-            if ($user->isSeller()) {
-                $user->load('seller');
-            } elseif ($user->isUser() || $user->isAdmin()) {
-                $user->load('userProfile');
-            }
+            $user->load('userProfile');
 
             return ResponseHelper::success($user);
 

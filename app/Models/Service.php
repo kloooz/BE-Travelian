@@ -10,7 +10,6 @@ class Service extends Model
     use HasFactory;
 
     protected $fillable = [
-        'seller_id',
         'service_name',
         'vehicle_type',
         'route_type',
@@ -32,10 +31,6 @@ class Service extends Model
         ];
     }
 
-    public function seller()
-    {
-        return $this->belongsTo(Seller::class);
-    }
 
     public function routes()
     {

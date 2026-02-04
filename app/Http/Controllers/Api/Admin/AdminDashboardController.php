@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
-use App\Models\Seller;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -21,7 +20,6 @@ class AdminDashboardController extends Controller
         try {
             $stats = [
                 'total_users' => User::where('role', 'USER')->count(),
-                'total_sellers' => User::where('role', 'SELLER')->count(),
                 'total_bookings' => Booking::count(),
                 'active_bookings' => Booking::where('status', 'PAID')->count(),
                 'total_revenue' => Transaction::where('status', 'SUCCESS')->sum('amount'),
@@ -93,23 +91,6 @@ class AdminDashboardController extends Controller
 
         } catch (\Exception $e) {
             return ResponseHelper::error('Failed to fetch users: ' . $e->getMessage(), 500);
-        }
-    }
-
-    /**
-     * List all sellers
-     */
-    public function sellers(Request $request)
-    {
-        try {
-            $sellers = Seller::with('user')
-                ->latest()
-                ->paginate(15);
-
-            return ResponseHelper::success($sellers);
-
-        } catch (\Exception $e) {
-            return ResponseHelper::error('Failed to fetch sellers: ' . $e->getMessage(), 500);
         }
     }
 }
