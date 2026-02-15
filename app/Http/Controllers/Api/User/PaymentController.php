@@ -30,7 +30,6 @@ class PaymentController extends Controller
 
             // Find booking with transaction
             $booking = Booking::with(['transaction', 'schedule.route.service', 'user'])
-                ->where('user_id', $request->user()->id)
                 ->lockForUpdate()
                 ->findOrFail($bookingId);
 
@@ -61,11 +60,14 @@ class PaymentController extends Controller
             DB::commit();
 
             // Load fresh data with ticket
-            $booking->load(['ticket', 'schedule.route.service.seller', 'user.userProfile']);
+            $booking->load(['ticket', 'schedule.route.service', 'user.userProfile']);
 
             // Send payment success email with PDF and QR code attachments
             try {
-                Mail::to($booking->user->email)->send(new PaymentSuccessMail($booking, $ticket));
+                $recipientEmail = $booking->traveler_email ?? $booking->user?->email;
+                if ($recipientEmail) {
+                    Mail::to($recipientEmail)->send(new PaymentSuccessMail($booking, $ticket));
+                }
             } catch (\Exception $e) {
                 // Log email error but don't fail the payment
                 \Log::error('Failed to send payment success email: ' . $e->getMessage());
@@ -91,7 +93,6 @@ class PaymentController extends Controller
     {
         try {
             $booking = Booking::with(['transaction', 'ticket'])
-                ->where('user_id', $request->user()->id)
                 ->findOrFail($bookingId);
 
             $data = [

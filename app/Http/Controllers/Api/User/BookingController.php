@@ -31,6 +31,15 @@ class BookingController extends Controller
         $request->validate([
             'schedule_id' => 'required|exists:schedules,id',
             'num_seats' => 'required|integer|min:1',
+            'seats' => 'nullable|array',
+            'seats.*' => 'integer',
+            'passengers' => 'nullable|array', // Added validation
+            'passengers.*.name' => 'required_with:passengers|string|max:255',
+            'passengers.*.seatNumber' => 'required_with:passengers|integer',
+            'traveler_name' => 'required|string|max:255',
+            'traveler_email' => 'required|email|max:255',
+            'traveler_phone' => 'required|string|max:20',
+            'traveler_nik' => 'required|string|size:16',
             // For DYNAMIC routes
             'origin_lat' => 'nullable|numeric',
             'origin_lng' => 'nullable|numeric',
@@ -52,13 +61,35 @@ class BookingController extends Controller
                 return ResponseHelper::error('Schedule is not active', 400);
             }
 
-            // Check seat availability
+            // Check seat availability (Count)
             if ($schedule->available_seat < $request->num_seats) {
                 DB::rollBack();
                 return ResponseHelper::error(
                     'Not enough seats available. Only ' . $schedule->available_seat . ' seats left.',
                     400
                 );
+            }
+
+            // Check specific seat availability (Collision Detection)
+            if ($request->has('seats') && !empty($request->seats)) {
+                $takenSeats = Booking::where('schedule_id', $schedule->id)
+                    ->whereIn('status', ['PENDING', 'PAID', 'CONFIRMED'])
+                    ->whereNotNull('seats')
+                    ->get()
+                    ->pluck('seats')
+                    ->flatten()
+                    ->toArray();
+
+                $requestedSeats = $request->seats;
+                $conflictingSeats = array_intersect($requestedSeats, $takenSeats);
+
+                if (!empty($conflictingSeats)) {
+                    DB::rollBack();
+                    return ResponseHelper::error(
+                        'Seats ' . implode(', ', $conflictingSeats) . ' are already taken.',
+                        400
+                    );
+                }
             }
 
             // Recalculate price on backend (NEVER trust frontend)
@@ -76,10 +107,16 @@ class BookingController extends Controller
 
             // Create booking
             $booking = Booking::create([
-                'user_id' => $request->user()->id,
+                'user_id' => auth('sanctum')->id() ?? $request->user()?->id,
                 'schedule_id' => $schedule->id,
                 'booking_code' => $bookingCode,
                 'num_seats' => $request->num_seats,
+                'seats' => $request->seats,
+                'passengers' => $request->passengers, // Added
+                'traveler_name' => $request->traveler_name,
+                'traveler_email' => $request->traveler_email,
+                'traveler_phone' => $request->traveler_phone,
+                'traveler_nik' => $request->traveler_nik,
                 'total_price' => $totalPrice,
                 'status' => 'PENDING',
                 'expired_at' => now()->addMinutes(15), // 15-minute payment window
@@ -104,7 +141,10 @@ class BookingController extends Controller
 
             // Send booking pending email
             try {
-                Mail::to($booking->user->email)->send(new BookingPendingMail($booking));
+                $recipientEmail = $booking->traveler_email ?? $booking->user?->email;
+                if ($recipientEmail) {
+                    Mail::to($recipientEmail)->send(new BookingPendingMail($booking));
+                }
             } catch (\Exception $e) {
                 // Log email error but don't fail the booking
                 \Log::error('Failed to send booking pending email: ' . $e->getMessage());
@@ -129,6 +169,15 @@ class BookingController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->paginate(10);
 
+            // Add ticket URLs for each booking
+            $ticketService = app(\App\Services\TicketService::class);
+            foreach ($bookings as $booking) {
+                if ($booking->ticket) {
+                    $booking->ticket->pdf_url = $ticketService->getPDFUrl($booking->ticket);
+                    $booking->ticket->qr_code_url = $ticketService->getQRCodeUrl($booking->ticket);
+                }
+            }
+
             return ResponseHelper::success($bookings);
 
         } catch (\Exception $e) {
@@ -143,14 +192,23 @@ class BookingController extends Controller
     {
         try {
             $booking = Booking::with([
-                'schedule.route.service.seller',
+                'schedule.route.service',
                 'schedule.route',
                 'transaction',
                 'ticket',
                 'user.userProfile'
             ])
-                ->where('user_id', $request->user()->id)
+                ->when(!$request->user()->isAdmin() && !$request->user()->isBoss(), function($q) use ($request) {
+                    return $q->where('user_id', $request->user()->id);
+                })
                 ->findOrFail($id);
+
+            // Add ticket URLs if ticket exists
+            if ($booking->ticket) {
+                $ticketService = app(\App\Services\TicketService::class);
+                $booking->ticket->pdf_url = $ticketService->getPDFUrl($booking->ticket);
+                $booking->ticket->qr_code_url = $ticketService->getQRCodeUrl($booking->ticket);
+            }
 
             return ResponseHelper::success($booking);
 
@@ -168,7 +226,9 @@ class BookingController extends Controller
             DB::beginTransaction();
 
             $booking = Booking::with('schedule')
-                ->where('user_id', $request->user()->id)
+                ->when(!$request->user()->isAdmin() && !$request->user()->isBoss(), function($q) use ($request) {
+                    return $q->where('user_id', $request->user()->id);
+                })
                 ->lockForUpdate()
                 ->findOrFail($id);
 

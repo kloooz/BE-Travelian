@@ -34,6 +34,19 @@ Route::prefix('locations')->group(function () {
 
 Route::post('/login', [AuthController::class, 'login']);
 
+// Public Schedule Routes
+use App\Http\Controllers\Api\Public\ScheduleController as PublicScheduleController;
+Route::get('/schedules', [PublicScheduleController::class, 'search']);
+Route::get('/schedules/{id}', [PublicScheduleController::class, 'show']);
+
+use App\Http\Controllers\Api\SearchController;
+Route::get('/search/{origin}/{destination}', [SearchController::class, 'search']);
+Route::post('/bookings', [BookingController::class, 'store']);
+
+// Payment (Public access for Admin/Guests)
+Route::get('/payments/{bookingId}', [PaymentController::class, 'status']);
+Route::post('/payments/{bookingId}', [PaymentController::class, 'process']);
+
 
 // Protected Routes (Sanctum Auth)
 Route::middleware('auth:sanctum')->group(function () {
@@ -46,25 +59,24 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:USER')->group(function () {
         // Booking Management
         Route::get('/bookings', [BookingController::class, 'index']);
-        Route::get('/bookings/{id}', [BookingController::class, 'show']);
-        Route::post('/bookings', [BookingController::class, 'store']);
         Route::post('/bookings/{id}/cancel', [BookingController::class, 'cancel']);
         
-        // Payment
-        Route::get('/payments/{bookingId}', [PaymentController::class, 'status']);
-        Route::post('/payments/{bookingId}', [PaymentController::class, 'process']);
-
         // Refund
         Route::post('/bookings/{id}/refund', [RefundController::class, 'requestRefund']);
     });
+
+    // Shared Booking Details (User & Admin)
+    Route::get('/bookings/{id}', [BookingController::class, 'show']);
 
     // ==========================================
     // ADMIN / BOSS Routes
     // ==========================================
     // Both Admin and Boss can manage services
     Route::middleware('role:ADMIN,BOSS')->prefix('admin')->group(function () {
-        Route::get('/dashboard', [AdminDashboardController::class, 'stats']);
+        Route::get('/dashboard/stats', [AdminDashboardController::class, 'stats']);
+        Route::post('/dashboard/seed', [AdminDashboardController::class, 'seed']);
         Route::get('/bookings', [AdminDashboardController::class, 'bookings']);
+        Route::put('/bookings/{id}/status', [AdminDashboardController::class, 'updateStatus']);
         Route::get('/transactions', [AdminDashboardController::class, 'transactions']);
         Route::get('/users', [AdminDashboardController::class, 'users']);
         // Route::get('/sellers', [AdminDashboardController::class, 'sellers']); // Removed seller management
@@ -73,12 +85,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('services', ServiceController::class);
         
         // Route Management
+        Route::get('/routes', [RouteController::class, 'getAllRoutes']);
         Route::get('/services/{serviceId}/routes', [RouteController::class, 'index']);
         Route::post('/services/{serviceId}/routes', [RouteController::class, 'store']);
         Route::put('/routes/{id}', [RouteController::class, 'update']);
         Route::delete('/routes/{id}', [RouteController::class, 'destroy']);
 
         // Schedule Management
+        Route::get('/schedules', [ScheduleController::class, 'getAllSchedules']);
         Route::get('/routes/{routeId}/schedules', [ScheduleController::class, 'index']);
         Route::post('/routes/{routeId}/schedules', [ScheduleController::class, 'store']);
         Route::put('/schedules/{id}', [ScheduleController::class, 'update']);

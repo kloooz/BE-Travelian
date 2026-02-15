@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Laravolt\Indonesia\Models\Province;
-use Laravolt\Indonesia\Models\City;
+use App\Models\City;
 use Laravolt\Indonesia\Models\District;
 use Laravolt\Indonesia\Models\Village;
 
@@ -34,7 +34,16 @@ class LocationController extends Controller
             $query->where('province_code', $request->province_code);
         }
 
-        $cities = $query->get();
+        // Exclude Kepulauan Seribu as requested
+        $query->where('name', 'NOT LIKE', '%KEPULAUAN SERIBU%');
+
+        if ($request->has('search')) {
+            $query->where('name', 'LIKE', '%' . $request->search . '%');
+        }
+
+        // Limit results for autocomplete to avoid massive payload
+        $limit = $request->query('limit', 50);
+        $cities = $query->limit($limit)->get();
 
         return response()->json([
             'status' => 'success',

@@ -18,6 +18,18 @@ class RouteController extends Controller
     }
 
     /**
+     * List all routes (Global)
+     */
+    public function getAllRoutes()
+    {
+        $routes = \App\Models\Route::with(['service', 'schedules'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return ResponseHelper::success($routes);
+    }
+
+    /**
      * List routes for a service
      */
     public function index(Request $request, $serviceId)
@@ -68,20 +80,22 @@ class RouteController extends Controller
             $request->validate($rules);
             
             // Calculate distance if coordinates provided
-            $distance = null;
+            $distance = $request->distance_km; // Default to manual input
             if ($request->origin_lat && $request->origin_lng && $request->destination_lat && $request->destination_lng) {
-                $distance = $this->pricingService->haversineDistance(
+                $calculatedDistance = $this->pricingService->haversineDistance(
                     $request->origin_lat,
                     $request->origin_lng,
                     $request->destination_lat,
                     $request->destination_lng
                 );
+                // Prefer calculated distance if coords exist, or stick to manual if valid
+                $distance = $calculatedDistance ?? $distance;
             }
 
-            $route = $service->routes()->create(array_merge(
-                $request->all(),
-                ['distance_km' => $distance]
-            ));
+            $routeData = $request->all();
+            $routeData['distance_km'] = $distance;
+
+            $route = $service->routes()->create($routeData);
 
             return ResponseHelper::success($route, 'Route created successfully', 201);
 

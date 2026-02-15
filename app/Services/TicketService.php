@@ -56,11 +56,11 @@ class TicketService
      */
     private function generateQRCode(string $ticketCode): string
     {
-        $qrCodeImage = QrCode::format('png')
+        $qrCodeImage = QrCode::format('svg')
             ->size(300)
             ->generate($ticketCode);
 
-        $filename = $ticketCode . '.png';
+        $filename = $ticketCode . '.svg';
         $path = 'qrcodes/' . $filename;
         
         Storage::disk('public')->put($path, $qrCodeImage);
@@ -74,14 +74,20 @@ class TicketService
     private function generatePDF(Ticket $ticket): string
     {
         $booking = $ticket->booking()->with([
-            'schedule.route.service.seller',
+            'schedule.route.service',
             'schedule.route',
             'user.userProfile'
         ])->first();
 
+        // Get QR code file path (already generated as SVG)
+        $qrCodePath = storage_path('app/public/' . $ticket->qr_code_path);
+        $qrCodeSvg = file_exists($qrCodePath) ? file_get_contents($qrCodePath) : '';
+        $qrCodeBase64 = 'data:image/svg+xml;base64,' . base64_encode($qrCodeSvg);
+
         $pdf = Pdf::loadView('tickets.ticket-template', [
             'ticket' => $ticket,
             'booking' => $booking,
+            'qrCode' => $qrCodeBase64,
         ]);
 
         $filename = $ticket->ticket_code . '.pdf';

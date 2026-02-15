@@ -14,6 +14,12 @@ class Booking extends Model
         'schedule_id',
         'booking_code',
         'num_seats',
+        'seats',
+        'passengers', // Added
+        'traveler_name',
+        'traveler_email',
+        'traveler_phone',
+        'traveler_nik',
         'total_price',
         'status',
         'expired_at',
@@ -24,6 +30,8 @@ class Booking extends Model
         return [
             'total_price' => 'decimal:2',
             'expired_at' => 'datetime',
+            'seats' => 'array',
+            'passengers' => 'array', // Added
         ];
     }
 

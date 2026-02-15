@@ -16,6 +16,22 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     /**
+     * Normalize password (decode if base64 encoded by frontend)
+     */
+    private function normalizePassword($password)
+    {
+        // Check if password is base64 encoded
+        $decoded = base64_decode($password, true);
+        
+        // If decoding works and re-encoding matches original, it's base64
+        if ($decoded !== false && base64_encode($decoded) === $password) {
+            return $decoded;
+        }
+        
+        return $password;
+    }
+
+    /**
      * Register a new USER
      */
     public function register(RegisterRequest $request)
@@ -27,7 +43,7 @@ class AuthController extends Controller
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
+                'password' => Hash::make($this->normalizePassword($request->password)),
                 'role' => 'USER', // Only USER can register via this endpoint
                 'is_active' => true,
             ]);
@@ -81,7 +97,7 @@ class AuthController extends Controller
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
+                'password' => Hash::make($this->normalizePassword($request->password)),
                 'role' => 'ADMIN',
                 'is_active' => true,
             ]);
@@ -116,8 +132,13 @@ class AuthController extends Controller
     public function login(LoginRequest $request)
     {
         try {
-            // Attempt authentication
-            if (!Auth::attempt($request->only('email', 'password'))) {
+            // Attempt authentication with normalized password
+            $credentials = [
+                'email' => $request->email,
+                'password' => $this->normalizePassword($request->password)
+            ];
+
+            if (!Auth::attempt($credentials)) {
                 return ResponseHelper::error('Invalid credentials', 401);
             }
 

@@ -9,6 +9,79 @@ use Illuminate\Http\Request;
 class ScheduleController extends Controller
 {
     /**
+     * List all schedules (Global)
+     */
+    public function getAllSchedules(Request $request)
+    {
+        $query = \App\Models\Schedule::with(['route.service']);
+
+        // Filter by Date
+        if ($request->has('date')) {
+            $query->whereDate('departure_time', $request->date);
+        }
+
+        // Filter by Service
+        if ($request->has('service_id')) {
+            $query->whereHas('route', function($q) use ($request) {
+                $q->where('service_id', $request->service_id);
+            });
+        }
+
+        // Filter by Vehicle Type (BUS / SHUTTLE)
+        if ($request->has('vehicle_type')) {
+            $query->whereHas('route.service', function($q) use ($request) {
+                $val = $request->vehicle_type;
+                if ($val === 'SHUTTLE') {
+                    $q->whereIn('vehicle_type', ['SHUTTLE', 'SHUTTLE_CAR']);
+                } else {
+                    $q->where('vehicle_type', $val);
+                }
+            });
+        }
+
+        // Filter by Origin
+        if ($request->has('origin_city_code')) {
+            $query->whereHas('route', function($q) use ($request) {
+                $q->where('origin_city_code', $request->origin_city_code);
+            });
+        } elseif ($request->has('origin_province_code')) {
+            $query->whereHas('route', function($q) use ($request) {
+                $q->where('origin_city_code', 'LIKE', $request->origin_province_code . '%');
+            });
+        }
+
+        // Filter by Destination
+        if ($request->has('destination_city_code')) {
+            $query->whereHas('route', function($q) use ($request) {
+                $q->where('destination_city_code', $request->destination_city_code);
+            });
+        } elseif ($request->has('destination_province_code')) {
+            $query->whereHas('route', function($q) use ($request) {
+                $q->where('destination_city_code', 'LIKE', $request->destination_province_code . '%');
+            });
+        }
+
+        // Generic Search (Origin, Destination, Service)
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($mq) use ($search) {
+                $mq->whereHas('route', function($q) use ($search) {
+                    $q->where('origin_name', 'LIKE', "%{$search}%")
+                      ->orWhere('destination_name', 'LIKE', "%{$search}%")
+                      ->orWhereHas('service', function($sq) use ($search) {
+                          $sq->where('service_name', 'LIKE', "%{$search}%");
+                      });
+                });
+            });
+        }
+
+        $schedules = $query->orderBy('departure_time', 'desc')
+            ->paginate(15);
+
+        return ResponseHelper::success($schedules);
+    }
+
+    /**
      * List schedules for a route
      */
     public function index(Request $request, $routeId)
@@ -16,7 +89,13 @@ class ScheduleController extends Controller
         try {
             $route = \App\Models\Route::findOrFail($routeId);
 
-            $schedules = $route->schedules()->orderBy('departure_time')->paginate(10);
+            $query = $route->schedules();
+
+            if ($request->has('date')) {
+                $query->whereDate('departure_time', $request->date);
+            }
+
+            $schedules = $query->orderBy('departure_time')->paginate(10);
 
             return ResponseHelper::success($schedules);
 

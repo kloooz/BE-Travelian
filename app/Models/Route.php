@@ -11,9 +11,11 @@ class Route extends Model
 
     protected $fillable = [
         'service_id',
+        'origin_city_code',
         'origin_name',
         'origin_lat',
         'origin_lng',
+        'destination_city_code',
         'destination_name',
         'destination_lat',
         'destination_lng',

@@ -14,10 +14,34 @@
             padding: 20px;
         }
         .header {
-            background-color: #27ae60;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
             color: white;
-            padding: 20px;
+            padding: 30px 20px;
             text-align: center;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .logo-icon {
+            width: 35px;
+            height: 35px;
+            background: white;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            color: #1e3a8a;
+        }
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
         }
         .content {
             padding: 20px;
@@ -71,6 +95,10 @@
 <body>
     <div class="container">
         <div class="header">
+            <div class="logo">
+                <div class="logo-icon">T</div>
+                <div class="logo-text">Travelian</div>
+            </div>
             <h1>✓ Payment Successful!</h1>
         </div>
         
@@ -98,7 +126,16 @@
                     <span class="label">Service:</span> {{ $booking->schedule->route->service->service_name }}
                 </div>
                 <div class="detail-row">
-                    <span class="label">Vehicle Type:</span> {{ $booking->schedule->route->service->vehicle_type }}
+                    <span class="label">Vehicle Type:</span> 
+                    @if($booking->schedule->route->service->vehicle_type === 'SHUTTLE_CAR')
+                        Shuttle Car
+                    @elseif($booking->schedule->route->service->vehicle_type === 'MINIBUS')
+                        Minibus
+                    @elseif($booking->schedule->route->service->vehicle_type === 'BUS')
+                        Bus
+                    @else
+                        {{ $booking->schedule->route->service->vehicle_type }}
+                    @endif
                 </div>
                 <div class="detail-row">
                     <span class="label">Route:</span> {{ $booking->schedule->route->origin_name }} → {{ $booking->schedule->route->destination_name }}
