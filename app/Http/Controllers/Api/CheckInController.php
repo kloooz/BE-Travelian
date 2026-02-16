@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Ticket;
@@ -10,7 +11,37 @@ use Illuminate\Http\Request;
 class CheckInController extends Controller
 {
     /**
-     * Validate ticket for check-in
+     * @OA\Post(
+     *     path="/api/checkin",
+     *     tags={"Check-In"},
+     *     summary="Validate Ticket for Check-In",
+     *     description="Check-in using Ticket Code OR Booking Code",
+     *     security={{"sanctum":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="ticket_code", type="string", example="TKT-XYZ123"),
+     *             @OA\Property(property="booking_code", type="string", example="BKG-ABC456")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Check-in successful",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="booking_code", type="string"),
+     *             @OA\Property(property="traveler_name", type="string"),
+     *             @OA\Property(property="schedule", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Invalid ticket or used"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Ticket not found"
+     *     )
+     * )
      */
     public function validateTicket(Request $request)
     {
@@ -75,11 +106,15 @@ class CheckInController extends Controller
 
             // Mark ticket as USED
             $ticket->markAsUsed();
+            
+            // Mark booking as USED
+            $ticket->booking->update(['status' => 'USED']);
 
             return ResponseHelper::success([
                 'booking_code' => $ticket->booking->booking_code,
                 'traveler_name' => $ticket->booking->traveler_name ?? $ticket->booking->user?->name,
                 'traveler_nik' => $ticket->booking->traveler_nik,
+                'seats' => $ticket->booking->seats,
                 'num_seats' => $ticket->booking->num_seats,
                 'schedule' => [
                     'date' => $ticket->booking->schedule->departure_time->format('Y-m-d'),

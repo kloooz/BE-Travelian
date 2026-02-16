@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\User;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -11,7 +12,27 @@ use Illuminate\Support\Facades\DB;
 class RefundController extends Controller
 {
     /**
-     * Request a refund
+     * @OA\Post(
+     *     path="/api/bookings/{id}/refund",
+     *     tags={"Refunds"},
+     *     summary="Request Refund",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Booking ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Refund processed successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Refund not available"
+     *     )
+     * )
      */
     public function requestRefund(Request $request, $bookingId)
     {

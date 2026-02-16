@@ -1,0 +1,1797 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Travelian API",
+        "description": "Travelian API Documentation",
+        "contact": {
+            "email": "admin@travelian.com"
+        },
+        "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000/api",
+            "description": "Demo API Server"
+        }
+    ],
+    "paths": {
+        "/api/admin/dashboard/stats": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Get Dashboard Statistics",
+                "operationId": "2790f833e5e635775fbb546fc09ad3c6",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "Year for monthly stats",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dashboard Statistics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "total_users": {
+                                            "type": "integer"
+                                        },
+                                        "total_bookings": {
+                                            "type": "integer"
+                                        },
+                                        "active_bookings": {
+                                            "type": "integer"
+                                        },
+                                        "total_revenue": {
+                                            "type": "number"
+                                        },
+                                        "recent_bookings": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "chart_data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "monthly_stats": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/bookings": {
+            "get": {
+                "tags": [
+                    "Admin Bookings"
+                ],
+                "summary": "List All Bookings",
+                "operationId": "ddab9e4c3163dd42d7e4a726ae806e7c",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by Status (PENDING, PAID, CANCELLED, REFUNDED)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by Booking Code or Traveler Name",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of bookings"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/bookings/{id}/status": {
+            "put": {
+                "tags": [
+                    "Admin Bookings"
+                ],
+                "summary": "Update Booking Status",
+                "operationId": "1fb27cee273a29d19ec57abbf0ea2744",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Booking ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "status"
+                                ],
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "PENDING",
+                                            "PAID",
+                                            "CANCELLED"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/transactions": {
+            "get": {
+                "tags": [
+                    "Admin Transactions"
+                ],
+                "summary": "List All Transactions",
+                "operationId": "ce12ab17ac711646832b034dab3c2d4f",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by Status",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of transactions"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/dashboard/seed": {
+            "post": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Generate Demo Data",
+                "description": "Generates dummy bookings and transactions derived from existing Users and Schedules.",
+                "operationId": "b779a7eecf7df056029c556be1e704ec",
+                "responses": {
+                    "200": {
+                        "description": "Demo data generated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/users": {
+            "get": {
+                "tags": [
+                    "Admin Users"
+                ],
+                "summary": "List All Users",
+                "operationId": "5a0552117f8dc432d583f37708108eaa",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of users"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/routes": {
+            "get": {
+                "tags": [
+                    "Admin Routes"
+                ],
+                "summary": "List All Routes",
+                "operationId": "df3534e7b467f925e55c09251793d338",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of routes"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/services/{serviceId}/routes": {
+            "get": {
+                "tags": [
+                    "Admin Routes"
+                ],
+                "summary": "List Routes by Service",
+                "operationId": "e2162045f1b69319f5457236e45d6d66",
+                "parameters": [
+                    {
+                        "name": "serviceId",
+                        "in": "path",
+                        "description": "Service ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of routes for service"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Routes"
+                ],
+                "summary": "Create New Route",
+                "operationId": "946dabd008bc11323a8734672503ace3",
+                "parameters": [
+                    {
+                        "name": "serviceId",
+                        "in": "path",
+                        "description": "Service ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "origin_name",
+                                    "destination_name"
+                                ],
+                                "properties": {
+                                    "origin_name": {
+                                        "type": "string",
+                                        "example": "Jakarta"
+                                    },
+                                    "destination_name": {
+                                        "type": "string",
+                                        "example": "Bandung"
+                                    },
+                                    "fixed_price": {
+                                        "type": "number",
+                                        "example": 150000
+                                    },
+                                    "origin_lat": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "origin_lng": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "destination_lat": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "destination_lng": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "distance_km": {
+                                        "type": "number",
+                                        "example": 150
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Route created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/routes/{id}": {
+            "put": {
+                "tags": [
+                    "Admin Routes"
+                ],
+                "summary": "Update Route",
+                "operationId": "eafca5fef923d42bc7d28f8af3f3a076",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Route ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "origin_name": {
+                                        "type": "string"
+                                    },
+                                    "destination_name": {
+                                        "type": "string"
+                                    },
+                                    "fixed_price": {
+                                        "type": "number"
+                                    },
+                                    "origin_lat": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "origin_lng": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "destination_lat": {
+                                        "type": "number",
+                                        "format": "float"
+                                    },
+                                    "destination_lng": {
+                                        "type": "number",
+                                        "format": "float"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Route updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Routes"
+                ],
+                "summary": "Delete Route",
+                "operationId": "4ee7af0e04b5ca33adc772794d56f45c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Route ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Route deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/schedules": {
+            "get": {
+                "tags": [
+                    "Admin Schedules"
+                ],
+                "summary": "List All Schedules",
+                "operationId": "d66ad45cff1d519bf0efe0e57fd8812c",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter by Date",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "service_id",
+                        "in": "query",
+                        "description": "Filter by Service",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of schedules"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/routes/{routeId}/schedules": {
+            "get": {
+                "tags": [
+                    "Admin Schedules"
+                ],
+                "summary": "List Schedules by Route",
+                "operationId": "5ed1b670b765aeb0fbcfb033101022a7",
+                "parameters": [
+                    {
+                        "name": "routeId",
+                        "in": "path",
+                        "description": "Route ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of schedules for route"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Schedules"
+                ],
+                "summary": "Create New Schedule",
+                "operationId": "5a9a5b125100720982eb6aea0e18f3d7",
+                "parameters": [
+                    {
+                        "name": "routeId",
+                        "in": "path",
+                        "description": "Route ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "departure_time",
+                                    "arrival_time",
+                                    "available_seat"
+                                ],
+                                "properties": {
+                                    "departure_time": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2025-01-01 08:00:00"
+                                    },
+                                    "arrival_time": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2025-01-01 12:00:00"
+                                    },
+                                    "available_seat": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Schedule created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/schedules/{id}": {
+            "put": {
+                "tags": [
+                    "Admin Schedules"
+                ],
+                "summary": "Update Schedule",
+                "operationId": "c4077c217415a2dbb8aab3ce43f320f0",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Schedule ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "departure_time": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "arrival_time": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "available_seat": {
+                                        "type": "integer"
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Schedule updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Schedules"
+                ],
+                "summary": "Delete Schedule",
+                "operationId": "7c749a30a52951c98f741dea49881ce3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Schedule ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Schedule deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/services": {
+            "get": {
+                "tags": [
+                    "Admin Services"
+                ],
+                "summary": "List All Services",
+                "operationId": "c3b0d5a8bf15cd6bc11632c7b719c346",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of services"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin Services"
+                ],
+                "summary": "Create New Service",
+                "operationId": "74e4bd6453edf188651ef119486c7373",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "service_name",
+                                    "vehicle_type",
+                                    "route_type",
+                                    "base_price",
+                                    "default_seat"
+                                ],
+                                "properties": {
+                                    "service_name": {
+                                        "type": "string",
+                                        "example": "Executive Shuttle"
+                                    },
+                                    "vehicle_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "TRAIN",
+                                            "FLIGHT",
+                                            "SHUTTLE_CAR",
+                                            "BUS"
+                                        ],
+                                        "example": "SHUTTLE_CAR"
+                                    },
+                                    "route_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "FIXED",
+                                            "DYNAMIC"
+                                        ],
+                                        "example": "FIXED"
+                                    },
+                                    "base_price": {
+                                        "type": "number",
+                                        "example": 150000
+                                    },
+                                    "price_per_km": {
+                                        "type": "number",
+                                        "example": 5000
+                                    },
+                                    "minimum_km": {
+                                        "type": "number",
+                                        "example": 10
+                                    },
+                                    "default_seat": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Comfortable ride"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Service created successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/services/{id}": {
+            "get": {
+                "tags": [
+                    "Admin Services"
+                ],
+                "summary": "Get Service Details",
+                "operationId": "41edaa570d42228d6924af7719e16f64",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Service ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Service details"
+                    },
+                    "404": {
+                        "description": "Service not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin Services"
+                ],
+                "summary": "Update Service",
+                "operationId": "db54097013fcf85d551d6fd3af60a8f5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Service ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "service_name": {
+                                        "type": "string",
+                                        "example": "Executive Shuttle XL"
+                                    },
+                                    "base_price": {
+                                        "type": "number",
+                                        "example": 160000
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Service updated successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Admin Services"
+                ],
+                "summary": "Delete Service",
+                "operationId": "3d40af5c1c339058a2e2fc5de0549170",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Service ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Service deleted successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Register a new user",
+                "operationId": "8e4e3cb7b46126f4696379d3c7eeb4ad",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "08123456789"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Jl. Sudirman No. 1"
+                                    },
+                                    "date_of_birth": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "1990-01-01"
+                                    },
+                                    "id_card_number": {
+                                        "type": "string",
+                                        "example": "1234567890123456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registration successful"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login user",
+                "operationId": "222b2625838e3c57e017987f73598fda",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login successful"
+                    },
+                    "401": {
+                        "description": "Invalid credentials"
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Logout user",
+                "operationId": "ad65cbbd4e9f201619eae184a5961a98",
+                "responses": {
+                    "200": {
+                        "description": "Logout successful"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/me": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Get authenticated user info",
+                "operationId": "8367feff40ba10e43187792cad3132c1",
+                "responses": {
+                    "200": {
+                        "description": "User info retrieved successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/checkin": {
+            "post": {
+                "tags": [
+                    "Check-In"
+                ],
+                "summary": "Validate Ticket for Check-In",
+                "description": "Check-in using Ticket Code OR Booking Code",
+                "operationId": "6f7613af7e4ea1f4036bf6210e574d1d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "ticket_code": {
+                                        "type": "string",
+                                        "example": "TKT-XYZ123"
+                                    },
+                                    "booking_code": {
+                                        "type": "string",
+                                        "example": "BKG-ABC456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Check-in successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "booking_code": {
+                                            "type": "string"
+                                        },
+                                        "traveler_name": {
+                                            "type": "string"
+                                        },
+                                        "schedule": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid ticket or used"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/locations/provinces": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Get all provinces",
+                "operationId": "708030bdfe197724395c18271461d040",
+                "responses": {
+                    "200": {
+                        "description": "List of provinces"
+                    }
+                }
+            }
+        },
+        "/api/locations/cities": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Get cities",
+                "operationId": "f8dcb7cd15e20a4e82c7e6f748d30451",
+                "parameters": [
+                    {
+                        "name": "province_code",
+                        "in": "query",
+                        "description": "Filter by province code",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search city name",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of cities"
+                    }
+                }
+            }
+        },
+        "/api/locations/districts": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Get districts",
+                "operationId": "68eb2fbb114174358c800316ee7d1366",
+                "parameters": [
+                    {
+                        "name": "city_code",
+                        "in": "query",
+                        "description": "Filter by city code",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of districts"
+                    }
+                }
+            }
+        },
+        "/api/locations/villages": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Get villages",
+                "operationId": "1a9831bb0cb098de25f03a8c7049737a",
+                "parameters": [
+                    {
+                        "name": "district_code",
+                        "in": "query",
+                        "description": "Filter by district code",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of villages"
+                    }
+                }
+            }
+        },
+        "/api/schedules": {
+            "get": {
+                "tags": [
+                    "Public Schedules"
+                ],
+                "summary": "Search schedules",
+                "operationId": "f466041debfb47fe1cb9276b7174689b",
+                "parameters": [
+                    {
+                        "name": "origin_city",
+                        "in": "query",
+                        "description": "Origin City Code (4 chars)",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "destination_city",
+                        "in": "query",
+                        "description": "Destination City Code (4 chars)",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Travel Date (YYYY-MM-DD)",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of available schedules"
+                    },
+                    "400": {
+                        "description": "Validation Error"
+                    }
+                }
+            }
+        },
+        "/api/schedules/{id}": {
+            "get": {
+                "tags": [
+                    "Public Schedules"
+                ],
+                "summary": "Get schedule details",
+                "operationId": "4bba56b9d8fcfefbc1b6dddcc103c1a9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Schedule ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Schedule details with booked seats"
+                    },
+                    "404": {
+                        "description": "Schedule not found"
+                    }
+                }
+            }
+        },
+        "/api/search/{origin}/{destination}": {
+            "get": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Search Schedules by City Slugs",
+                "operationId": "758f242e6c70da3e87501aecb1ef9673",
+                "parameters": [
+                    {
+                        "name": "origin",
+                        "in": "path",
+                        "description": "Origin City Slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "destination",
+                        "in": "path",
+                        "description": "Destination City Slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Travel Date (YYYY-MM-DD)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "passengers",
+                        "in": "query",
+                        "description": "Number of passengers",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Search Results"
+                    },
+                    "404": {
+                        "description": "City not found"
+                    }
+                }
+            }
+        },
+        "/api/bookings": {
+            "get": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Get user bookings history",
+                "operationId": "eed4bb69cc21f0eaf00fd280109d2ec4",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of bookings"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Create a new booking",
+                "operationId": "a222cf4e23332065077b9b151a9a9374",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "schedule_id",
+                                    "num_seats",
+                                    "traveler_name",
+                                    "traveler_email",
+                                    "traveler_phone",
+                                    "traveler_nik"
+                                ],
+                                "properties": {
+                                    "schedule_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "num_seats": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "seats": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            5
+                                        ]
+                                    },
+                                    "passengers": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Passenger Name"
+                                                },
+                                                "seatNumber": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "traveler_name": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "traveler_email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@example.com"
+                                    },
+                                    "traveler_phone": {
+                                        "type": "string",
+                                        "example": "08123456789"
+                                    },
+                                    "traveler_nik": {
+                                        "type": "string",
+                                        "example": "1234567890123456"
+                                    },
+                                    "origin_lat": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": -6.2
+                                    },
+                                    "origin_lng": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 106.816666
+                                    },
+                                    "destination_lat": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": -6.914744
+                                    },
+                                    "destination_lng": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 107.60981
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Booking created successfully"
+                    },
+                    "400": {
+                        "description": "Bad Request / Validation Error"
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/bookings/{id}": {
+            "get": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Get booking details",
+                "operationId": "170ed2e7b261e24672ecca4389eac934",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Booking ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Booking details"
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/bookings/{id}/cancel": {
+            "post": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Cancel a booking",
+                "operationId": "c6d27264d51b4f79ab83783e46b9128d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Booking ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Booking cancelled successfully"
+                    },
+                    "400": {
+                        "description": "Cannot cancel booking"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/payments/{bookingId}": {
+            "get": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Get Payment Status",
+                "operationId": "e46cca09dfff7b4d06f1b0bbcc8df404",
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "description": "Booking ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Payment Status Details"
+                    },
+                    "500": {
+                        "description": "Internal Error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Process Payment (Mock)",
+                "description": "Simulates a payment process. Always succeeds.",
+                "operationId": "97d03d8853f0f8cb497ba792024df742",
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "description": "Booking ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Payment successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "booking": {
+                                            "type": "object"
+                                        },
+                                        "ticket": {
+                                            "type": "object"
+                                        },
+                                        "qr_code_url": {
+                                            "type": "string"
+                                        },
+                                        "pdf_url": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid booking status or expired"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/bookings/{id}/refund": {
+            "post": {
+                "tags": [
+                    "Refunds"
+                ],
+                "summary": "Request Refund",
+                "operationId": "0bcf2201390f46607b12e27949907c62",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Booking ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Refund processed successfully"
+                    },
+                    "400": {
+                        "description": "Refund not available"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Admin Dashboard",
+            "description": "Admin Dashboard"
+        },
+        {
+            "name": "Admin Bookings",
+            "description": "Admin Bookings"
+        },
+        {
+            "name": "Admin Transactions",
+            "description": "Admin Transactions"
+        },
+        {
+            "name": "Admin Users",
+            "description": "Admin Users"
+        },
+        {
+            "name": "Admin Routes",
+            "description": "Admin Routes"
+        },
+        {
+            "name": "Admin Schedules",
+            "description": "Admin Schedules"
+        },
+        {
+            "name": "Admin Services",
+            "description": "Admin Services"
+        },
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Check-In",
+            "description": "Check-In"
+        },
+        {
+            "name": "Locations",
+            "description": "Locations"
+        },
+        {
+            "name": "Public Schedules",
+            "description": "Public Schedules"
+        },
+        {
+            "name": "Search",
+            "description": "Search"
+        },
+        {
+            "name": "Bookings",
+            "description": "Bookings"
+        },
+        {
+            "name": "Payments",
+            "description": "Payments"
+        },
+        {
+            "name": "Refunds",
+            "description": "Refunds"
+        }
+    ]
+}

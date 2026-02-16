@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -9,7 +10,37 @@ use Illuminate\Http\Request;
 class ScheduleController extends Controller
 {
     /**
-     * List all schedules (Global)
+     * @OA\Get(
+     *     path="/api/admin/schedules",
+     *     tags={"Admin Schedules"},
+     *     summary="List All Schedules",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Parameter(
+     *         name="date",
+     *         in="query",
+     *         description="Filter by Date",
+     *         required=false,
+     *         @OA\Schema(type="string", format="date")
+     *     ),
+     *     @OA\Parameter(
+     *         name="service_id",
+     *         in="query",
+     *         description="Filter by Service",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of schedules"
+     *     )
+     * )
      */
     public function getAllSchedules(Request $request)
     {
@@ -82,7 +113,23 @@ class ScheduleController extends Controller
     }
 
     /**
-     * List schedules for a route
+     * @OA\Get(
+     *     path="/api/admin/routes/{routeId}/schedules",
+     *     tags={"Admin Schedules"},
+     *     summary="List Schedules by Route",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="routeId",
+     *         in="path",
+     *         description="Route ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of schedules for route"
+     *     )
+     * )
      */
     public function index(Request $request, $routeId)
     {
@@ -105,7 +152,33 @@ class ScheduleController extends Controller
     }
 
     /**
-     * Create a new schedule
+     * @OA\Post(
+     *     path="/api/admin/routes/{routeId}/schedules",
+     *     tags={"Admin Schedules"},
+     *     summary="Create New Schedule",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="routeId",
+     *         in="path",
+     *         description="Route ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"departure_time", "arrival_time", "available_seat"},
+     *             @OA\Property(property="departure_time", type="string", format="date-time", example="2025-01-01 08:00:00"),
+     *             @OA\Property(property="arrival_time", type="string", format="date-time", example="2025-01-01 12:00:00"),
+     *             @OA\Property(property="available_seat", type="integer", example=10),
+     *             @OA\Property(property="is_active", type="boolean", example=true)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Schedule created successfully"
+     *     )
+     * )
      */
     public function store(Request $request, $routeId)
     {
@@ -131,7 +204,32 @@ class ScheduleController extends Controller
     }
 
     /**
-     * Update schedule
+     * @OA\Put(
+     *     path="/api/admin/schedules/{id}",
+     *     tags={"Admin Schedules"},
+     *     summary="Update Schedule",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Schedule ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="departure_time", type="string", format="date-time"),
+     *             @OA\Property(property="arrival_time", type="string", format="date-time"),
+     *             @OA\Property(property="available_seat", type="integer"),
+     *             @OA\Property(property="is_active", type="boolean")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Schedule updated successfully"
+     *     )
+     * )
      */
     public function update(Request $request, $id)
     {
@@ -164,7 +262,23 @@ class ScheduleController extends Controller
     }
 
     /**
-     * Delete schedule
+     * @OA\Delete(
+     *     path="/api/admin/schedules/{id}",
+     *     tags={"Admin Schedules"},
+     *     summary="Delete Schedule",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Schedule ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Schedule deleted successfully"
+     *     )
+     * )
      */
     public function destroy(Request $request, $id)
     {

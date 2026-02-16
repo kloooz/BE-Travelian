@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Schedule;
@@ -10,7 +11,40 @@ use Illuminate\Http\Request;
 class ScheduleController extends Controller
 {
     /**
-     * Search schedules
+     * @OA\Get(
+     *     path="/api/schedules",
+     *     tags={"Public Schedules"},
+     *     summary="Search schedules",
+     *     @OA\Parameter(
+     *         name="origin_city",
+     *         in="query",
+     *         description="Origin City Code (4 chars)",
+     *         required=true,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="destination_city",
+     *         in="query",
+     *         description="Destination City Code (4 chars)",
+     *         required=true,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="date",
+     *         in="query",
+     *         description="Travel Date (YYYY-MM-DD)",
+     *         required=true,
+     *         @OA\Schema(type="string", format="date")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of available schedules"
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Validation Error"
+     *     )
+     * )
      */
     public function search(Request $request)
     {
@@ -59,7 +93,26 @@ class ScheduleController extends Controller
     }
 
     /**
-     * Get schedule details
+     * @OA\Get(
+     *     path="/api/schedules/{id}",
+     *     tags={"Public Schedules"},
+     *     summary="Get schedule details",
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Schedule ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Schedule details with booked seats"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Schedule not found"
+     *     )
+     * )
      */
     public function show($id)
     {

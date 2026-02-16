@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\User;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Mail\PaymentSuccessMail;
@@ -21,7 +22,34 @@ class PaymentController extends Controller
     }
 
     /**
-     * Process payment (MOCK)
+     * @OA\Post(
+     *     path="/api/payments/{bookingId}",
+     *     tags={"Payments"},
+     *     summary="Process Payment (Mock)",
+     *     description="Simulates a payment process. Always succeeds.",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="bookingId",
+     *         in="path",
+     *         description="Booking ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Payment successful",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="booking", type="object"),
+     *             @OA\Property(property="ticket", type="object"),
+     *             @OA\Property(property="qr_code_url", type="string"),
+     *             @OA\Property(property="pdf_url", type="string")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Invalid booking status or expired"
+     *     )
+     * )
      */
     public function process(Request $request, $bookingId)
     {
@@ -87,7 +115,27 @@ class PaymentController extends Controller
     }
 
     /**
-     * Get payment status
+     * @OA\Get(
+     *     path="/api/payments/{bookingId}",
+     *     tags={"Payments"},
+     *     summary="Get Payment Status",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="bookingId",
+     *         in="path",
+     *         description="Booking ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Payment Status Details"
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Internal Error"
+     *     )
+     * )
      */
     public function status(Request $request, $bookingId)
     {

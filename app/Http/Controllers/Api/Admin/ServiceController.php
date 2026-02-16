@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
@@ -11,7 +12,23 @@ use Illuminate\Validation\Rule;
 class ServiceController extends Controller
 {
     /**
-     * List all services (Admin view)
+     * @OA\Get(
+     *     path="/api/admin/services",
+     *     tags={"Admin Services"},
+     *     summary="List All Services",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of services"
+     *     )
+     * )
      */
     public function index(Request $request)
     {
@@ -27,7 +44,30 @@ class ServiceController extends Controller
     }
 
     /**
-     * Create a new service
+     * @OA\Post(
+     *     path="/api/admin/services",
+     *     tags={"Admin Services"},
+     *     summary="Create New Service",
+     *     security={{"sanctum":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"service_name", "vehicle_type", "route_type", "base_price", "default_seat"},
+     *             @OA\Property(property="service_name", type="string", example="Executive Shuttle"),
+     *             @OA\Property(property="vehicle_type", type="string", enum={"TRAIN", "FLIGHT", "SHUTTLE_CAR", "BUS"}, example="SHUTTLE_CAR"),
+     *             @OA\Property(property="route_type", type="string", enum={"FIXED", "DYNAMIC"}, example="FIXED"),
+     *             @OA\Property(property="base_price", type="number", example=150000),
+     *             @OA\Property(property="price_per_km", type="number", example=5000),
+     *             @OA\Property(property="minimum_km", type="number", example=10),
+     *             @OA\Property(property="default_seat", type="integer", example=10),
+     *             @OA\Property(property="description", type="string", example="Comfortable ride")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Service created successfully"
+     *     )
+     * )
      */
     public function store(Request $request)
     {
@@ -52,7 +92,27 @@ class ServiceController extends Controller
     }
 
     /**
-     * Show service details
+     * @OA\Get(
+     *     path="/api/admin/services/{id}",
+     *     tags={"Admin Services"},
+     *     summary="Get Service Details",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Service ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Service details"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Service not found"
+     *     )
+     * )
      */
     public function show(Request $request, $id)
     {
@@ -66,7 +126,31 @@ class ServiceController extends Controller
     }
 
     /**
-     * Update service
+     * @OA\Put(
+     *     path="/api/admin/services/{id}",
+     *     tags={"Admin Services"},
+     *     summary="Update Service",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Service ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="service_name", type="string", example="Executive Shuttle XL"),
+     *             @OA\Property(property="base_price", type="number", example=160000),
+     *             @OA\Property(property="is_active", type="boolean", example=true)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Service updated successfully"
+     *     )
+     * )
      */
     public function update(Request $request, $id)
     {
@@ -101,7 +185,23 @@ class ServiceController extends Controller
     }
 
     /**
-     * Delete service
+     * @OA\Delete(
+     *     path="/api/admin/services/{id}",
+     *     tags={"Admin Services"},
+     *     summary="Delete Service",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Service ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Service deleted successfully"
+     *     )
+     * )
      */
     public function destroy(Request $request, $id)
     {

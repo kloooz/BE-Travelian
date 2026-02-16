@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use OpenApi\Annotations as OA;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Laravolt\Indonesia\Models\Province;
@@ -12,7 +13,15 @@ use Laravolt\Indonesia\Models\Village;
 class LocationController extends Controller
 {
     /**
-     * Get all provinces
+     * @OA\Get(
+     *     path="/api/locations/provinces",
+     *     tags={"Locations"},
+     *     summary="Get all provinces",
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of provinces"
+     *     )
+     * )
      */
     public function provinces()
     {
@@ -24,7 +33,29 @@ class LocationController extends Controller
     }
 
     /**
-     * Get cities, optionally filtered by province_code
+     * @OA\Get(
+     *     path="/api/locations/cities",
+     *     tags={"Locations"},
+     *     summary="Get cities",
+     *     @OA\Parameter(
+     *         name="province_code",
+     *         in="query",
+     *         description="Filter by province code",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="search",
+     *         in="query",
+     *         description="Search city name",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of cities"
+     *     )
+     * )
      */
     public function cities(Request $request)
     {
@@ -52,7 +83,22 @@ class LocationController extends Controller
     }
 
     /**
-     * Get districts, optionally filtered by city_code
+     * @OA\Get(
+     *     path="/api/locations/districts",
+     *     tags={"Locations"},
+     *     summary="Get districts",
+     *     @OA\Parameter(
+     *         name="city_code",
+     *         in="query",
+     *         description="Filter by city code",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of districts"
+     *     )
+     * )
      */
     public function districts(Request $request)
     {
@@ -71,7 +117,22 @@ class LocationController extends Controller
     }
 
     /**
-     * Get villages, optionally filtered by district_code
+     * @OA\Get(
+     *     path="/api/locations/villages",
+     *     tags={"Locations"},
+     *     summary="Get villages",
+     *     @OA\Parameter(
+     *         name="district_code",
+     *         in="query",
+     *         description="Filter by district code",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of villages"
+     *     )
+     * )
      */
     public function villages(Request $request)
     {

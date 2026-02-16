@@ -56,7 +56,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ==========================================
     // USER Routes
     // ==========================================
-    Route::middleware('role:USER')->group(function () {
+    Route::middleware('role:USER,ADMIN,BOSS')->group(function () {
         // Booking Management
         Route::get('/bookings', [BookingController::class, 'index']);
         Route::post('/bookings/{id}/cancel', [BookingController::class, 'cancel']);

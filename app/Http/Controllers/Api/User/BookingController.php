@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\User;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Mail\BookingPendingMail;
@@ -24,7 +25,46 @@ class BookingController extends Controller
     }
 
     /**
-     * Create a new booking
+     * @OA\Post(
+     *     path="/api/bookings",
+     *     tags={"Bookings"},
+     *     summary="Create a new booking",
+     *     security={{"sanctum":{}}},
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"schedule_id","num_seats","traveler_name","traveler_email","traveler_phone","traveler_nik"},
+     *             @OA\Property(property="schedule_id", type="integer", example=1),
+     *             @OA\Property(property="num_seats", type="integer", example=1),
+     *             @OA\Property(property="seats", type="array", @OA\Items(type="integer"), example={5}),
+     *             @OA\Property(property="passengers", type="array", @OA\Items(
+     *                 type="object",
+     *                 @OA\Property(property="name", type="string", example="Passenger Name"),
+     *                 @OA\Property(property="seatNumber", type="integer", example=5)
+     *             )),
+     *             @OA\Property(property="traveler_name", type="string", example="John Doe"),
+     *             @OA\Property(property="traveler_email", type="string", format="email", example="john@example.com"),
+     *             @OA\Property(property="traveler_phone", type="string", example="08123456789"),
+     *             @OA\Property(property="traveler_nik", type="string", example="1234567890123456"),
+     *             @OA\Property(property="origin_lat", type="number", format="float", example=-6.200000),
+     *             @OA\Property(property="origin_lng", type="number", format="float", example=106.816666),
+     *             @OA\Property(property="destination_lat", type="number", format="float", example=-6.914744),
+     *             @OA\Property(property="destination_lng", type="number", format="float", example=107.609810)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Booking created successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Bad Request / Validation Error"
+     *     ),
+     *     @OA\Response(
+     *         response=500,
+     *         description="Internal Server Error"
+     *     )
+     * )
      */
     public function store(Request $request)
     {
@@ -159,7 +199,23 @@ class BookingController extends Controller
     }
 
     /**
-     * Get user's bookings
+     * @OA\Get(
+     *     path="/api/bookings",
+     *     tags={"Bookings"},
+     *     summary="Get user bookings history",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer", default=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of bookings"
+     *     )
+     * )
      */
     public function index(Request $request)
     {
@@ -186,7 +242,27 @@ class BookingController extends Controller
     }
 
     /**
-     * Get booking details
+     * @OA\Get(
+     *     path="/api/bookings/{id}",
+     *     tags={"Bookings"},
+     *     summary="Get booking details",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Booking ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Booking details"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Booking not found"
+     *     )
+     * )
      */
     public function show(Request $request, $id)
     {
@@ -218,7 +294,27 @@ class BookingController extends Controller
     }
 
     /**
-     * Cancel booking
+     * @OA\Post(
+     *     path="/api/bookings/{id}/cancel",
+     *     tags={"Bookings"},
+     *     summary="Cancel a booking",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Booking ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Booking cancelled successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Cannot cancel booking"
+     *     )
+     * )
      */
     public function cancel(Request $request, $id)
     {

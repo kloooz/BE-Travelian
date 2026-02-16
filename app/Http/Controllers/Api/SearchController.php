@@ -2,12 +2,56 @@
 
 namespace App\Http\Controllers\Api;
 
+use OpenApi\Annotations as OA;
 use App\Http\Controllers\Controller;
 use App\Models\City;
 use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
+    /**
+     * @OA\Get(
+     *     path="/api/search/{origin}/{destination}",
+     *     tags={"Search"},
+     *     summary="Search Schedules by City Slugs",
+     *     @OA\Parameter(
+     *         name="origin",
+     *         in="path",
+     *         description="Origin City Slug",
+     *         required=true,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="destination",
+     *         in="path",
+     *         description="Destination City Slug",
+     *         required=true,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="date",
+     *         in="query",
+     *         description="Travel Date (YYYY-MM-DD)",
+     *         required=false,
+     *         @OA\Schema(type="string", format="date")
+     *     ),
+     *     @OA\Parameter(
+     *         name="passengers",
+     *         in="query",
+     *         description="Number of passengers",
+     *         required=false,
+     *         @OA\Schema(type="integer", default=1)
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Search Results"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="City not found"
+     *     )
+     * )
+     */
     public function search($originSlug, $destinationSlug, Request $request)
     {
         $origin = City::where('slug', $originSlug)->first();

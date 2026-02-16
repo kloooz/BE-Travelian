@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
@@ -18,7 +19,23 @@ class RouteController extends Controller
     }
 
     /**
-     * List all routes (Global)
+     * @OA\Get(
+     *     path="/api/admin/routes",
+     *     tags={"Admin Routes"},
+     *     summary="List All Routes",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of routes"
+     *     )
+     * )
      */
     public function getAllRoutes()
     {
@@ -30,7 +47,23 @@ class RouteController extends Controller
     }
 
     /**
-     * List routes for a service
+     * @OA\Get(
+     *     path="/api/admin/services/{serviceId}/routes",
+     *     tags={"Admin Routes"},
+     *     summary="List Routes by Service",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="serviceId",
+     *         in="path",
+     *         description="Service ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of routes for service"
+     *     )
+     * )
      */
     public function index(Request $request, $serviceId)
     {
@@ -45,7 +78,37 @@ class RouteController extends Controller
     }
 
     /**
-     * Create a new route
+     * @OA\Post(
+     *     path="/api/admin/services/{serviceId}/routes",
+     *     tags={"Admin Routes"},
+     *     summary="Create New Route",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="serviceId",
+     *         in="path",
+     *         description="Service ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"origin_name", "destination_name"},
+     *             @OA\Property(property="origin_name", type="string", example="Jakarta"),
+     *             @OA\Property(property="destination_name", type="string", example="Bandung"),
+     *             @OA\Property(property="fixed_price", type="number", example=150000),
+     *             @OA\Property(property="origin_lat", type="number", format="float"),
+     *             @OA\Property(property="origin_lng", type="number", format="float"),
+     *             @OA\Property(property="destination_lat", type="number", format="float"),
+     *             @OA\Property(property="destination_lng", type="number", format="float"),
+     *             @OA\Property(property="distance_km", type="number", example=150)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=201,
+     *         description="Route created successfully"
+     *     )
+     * )
      */
     public function store(Request $request, $serviceId)
     {
@@ -105,7 +168,35 @@ class RouteController extends Controller
     }
 
     /**
-     * Update route
+     * @OA\Put(
+     *     path="/api/admin/routes/{id}",
+     *     tags={"Admin Routes"},
+     *     summary="Update Route",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Route ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="origin_name", type="string"),
+     *             @OA\Property(property="destination_name", type="string"),
+     *             @OA\Property(property="fixed_price", type="number"),
+     *             @OA\Property(property="origin_lat", type="number", format="float"),
+     *             @OA\Property(property="origin_lng", type="number", format="float"),
+     *             @OA\Property(property="destination_lat", type="number", format="float"),
+     *             @OA\Property(property="destination_lng", type="number", format="float")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Route updated successfully"
+     *     )
+     * )
      */
     public function update(Request $request, $id)
     {
@@ -147,7 +238,23 @@ class RouteController extends Controller
     }
 
     /**
-     * Delete route
+     * @OA\Delete(
+     *     path="/api/admin/routes/{id}",
+     *     tags={"Admin Routes"},
+     *     summary="Delete Route",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Route ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Route deleted successfully"
+     *     )
+     * )
      */
     public function destroy(Request $request, $id)
     {

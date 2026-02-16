@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use OpenApi\Annotations as OA;
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -14,7 +15,32 @@ use Illuminate\Support\Facades\DB;
 class AdminDashboardController extends Controller
 {
     /**
-     * Dashboard Overview (Stats)
+     * @OA\Get(
+     *     path="/api/admin/dashboard/stats",
+     *     tags={"Admin Dashboard"},
+     *     summary="Get Dashboard Statistics",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="year",
+     *         in="query",
+     *         description="Year for monthly stats",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Dashboard Statistics",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="total_users", type="integer"),
+     *             @OA\Property(property="total_bookings", type="integer"),
+     *             @OA\Property(property="active_bookings", type="integer"),
+     *             @OA\Property(property="total_revenue", type="number"),
+     *             @OA\Property(property="recent_bookings", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="chart_data", type="array", @OA\Items(type="object")),
+     *             @OA\Property(property="monthly_stats", type="array", @OA\Items(type="object"))
+     *         )
+     *     )
+     * )
      */
     public function stats(Request $request)
     {
@@ -103,7 +129,37 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * List all bookings
+     * @OA\Get(
+     *     path="/api/admin/bookings",
+     *     tags={"Admin Bookings"},
+     *     summary="List All Bookings",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         description="Filter by Status (PENDING, PAID, CANCELLED, REFUNDED, USED)",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Parameter(
+     *         name="search",
+     *         in="query",
+     *         description="Search by Booking Code or Traveler Name",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of bookings"
+     *     )
+     * )
      */
     public function bookings(Request $request)
     {
@@ -130,12 +186,35 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Update booking status
+     * @OA\Put(
+     *     path="/api/admin/bookings/{id}/status",
+     *     tags={"Admin Bookings"},
+     *     summary="Update Booking Status",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         description="Booking ID",
+     *         required=true,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"status"},
+     *             @OA\Property(property="status", type="string", enum={"PENDING", "PAID", "CANCELLED", "USED"})
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Status updated successfully"
+     *     )
+     * )
      */
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:PENDING,PAID,CANCELLED',
+            'status' => 'required|in:PENDING,PAID,CANCELLED,USED',
         ]);
 
         try {
@@ -149,12 +228,35 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * List all transactions
+     * @OA\Get(
+     *     path="/api/admin/transactions",
+     *     tags={"Admin Transactions"},
+     *     summary="List All Transactions",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         description="Filter by Status",
+     *         required=false,
+     *         @OA\Schema(type="string")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of transactions"
+     *     )
+     * )
      */
     public function transactions(Request $request)
     {
         try {
-            $transactions = Transaction::with(['booking.user'])
+            $transactions = Transaction::with(['booking.user', 'booking.schedule.route.service'])
                 ->when($request->status, function ($query, $status) {
                     return $query->where('status', $status);
                 })
@@ -169,7 +271,17 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Generate demo data
+     * @OA\Post(
+     *     path="/api/admin/dashboard/seed",
+     *     tags={"Admin Dashboard"},
+     *     summary="Generate Demo Data",
+     *     description="Generates dummy bookings and transactions derived from existing Users and Schedules.",
+     *     security={{"sanctum":{}}},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Demo data generated successfully"
+     *     )
+     * )
      */
     public function seed()
     {
@@ -239,7 +351,23 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * List all users
+     * @OA\Get(
+     *     path="/api/admin/users",
+     *     tags={"Admin Users"},
+     *     summary="List All Users",
+     *     security={{"sanctum":{}}},
+     *     @OA\Parameter(
+     *         name="page",
+     *         in="query",
+     *         description="Page number",
+     *         required=false,
+     *         @OA\Schema(type="integer")
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="List of users"
+     *     )
+     * )
      */
     public function users(Request $request)
     {
